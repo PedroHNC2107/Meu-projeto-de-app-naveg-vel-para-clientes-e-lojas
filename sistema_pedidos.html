@@ -1,0 +1,279 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:var(--font-sans)}
+body{background:var(--color-background-tertiary)}
+.app{display:flex;flex-direction:column;min-height:600px}
+.topbar{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+.topbar h1{font-size:15px;font-weight:500;color:var(--color-text-primary)}
+.badge{font-size:11px;padding:3px 10px;border-radius:var(--border-radius-md);font-weight:500}
+.badge-info{background:#E6F1FB;color:#0C447C}
+.badge-warn{background:#FAEEDA;color:#633806}
+.badge-success{background:#EAF3DE;color:#27500A}
+.badge-danger{background:#FCEBEB;color:#791F1F}
+.nav{display:flex;gap:2px;background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:0 20px}
+.nav-btn{background:none;border:none;border-bottom:2px solid transparent;padding:10px 14px;font-size:13px;color:var(--color-text-secondary);cursor:pointer;font-family:var(--font-sans)}
+.nav-btn.active{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary);font-weight:500}
+.content{padding:20px;flex:1}
+.screen{display:none}
+.screen.active{display:block}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px 20px;margin-bottom:12px}
+.card h2{font-size:14px;font-weight:500;margin-bottom:12px;color:var(--color-text-primary)}
+.form-row{margin-bottom:10px}
+.form-row label{display:block;font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.form-row input,.form-row select{width:100%;padding:7px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary)}
+.btn{display:inline-block;padding:8px 18px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-primary);font-family:var(--font-sans)}
+.btn:hover{background:var(--color-background-secondary)}
+.btn-primary{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary)}
+.btn-primary:hover{opacity:0.85}
+.btn-danger{background:#FCEBEB;color:#791F1F;border-color:#F09595}
+.btn-success{background:#EAF3DE;color:#27500A;border-color:#97C459}
+.table{width:100%;border-collapse:collapse;font-size:13px}
+.table th{text-align:left;font-weight:500;font-size:12px;color:var(--color-text-secondary);padding:6px 8px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.table td{padding:8px 8px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary)}
+.table tr:last-child td{border-bottom:none}
+.steps{display:flex;flex-direction:column;gap:8px}
+.step{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary)}
+.step.done{background:#EAF3DE;border-color:#97C459}
+.step.active{background:#E6F1FB;border-color:#85B7EB}
+.step.error{background:#FCEBEB;border-color:#F09595}
+.step-dot{width:10px;height:10px;border-radius:50%;background:var(--color-border-secondary);flex-shrink:0}
+.step.done .step-dot{background:#3B6D11}
+.step.active .step-dot{background:#185FA5}
+.step.error .step-dot{background:#A32D2D}
+.step-label{font-size:13px;color:var(--color-text-primary)}
+.step.done .step-label{color:#27500A}
+.step.active .step-label{color:#0C447C}
+.step.error .step-label{color:#791F1F}
+.metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.metric{background:var(--color-background-secondary);padding:12px 14px;border-radius:var(--border-radius-md)}
+.metric .val{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.metric .lbl{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.divider{margin:12px 0;border-top:0.5px solid var(--color-border-tertiary)}
+.row{display:flex;gap:10px;align-items:flex-end}
+.row .form-row{flex:1}
+.msg{padding:10px 14px;border-radius:var(--border-radius-md);font-size:13px;margin-bottom:12px}
+.msg-success{background:#EAF3DE;color:#27500A;border:0.5px solid #97C459}
+.msg-error{background:#FCEBEB;color:#791F1F;border:0.5px solid #F09595}
+.msg-info{background:#E6F1FB;color:#0C447C;border:0.5px solid #85B7EB}
+</style>
+
+<div class="app">
+  <div class="topbar">
+    <h1>Sistema de pedidos</h1>
+    <span class="badge badge-info" id="status-global">Em operação</span>
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn active" onclick="go('novo')">Novo pedido</button>
+    <button class="nav-btn" onclick="go('acompanhar')">Acompanhar</button>
+    <button class="nav-btn" onclick="go('estoque')">Estoque</button>
+    <button class="nav-btn" onclick="go('painel')">Painel</button>
+  </div>
+
+  <div class="content">
+
+    <!-- NOVO PEDIDO -->
+    <div class="screen active" id="sc-novo">
+      <div class="card">
+        <h2>Registrar pedido</h2>
+        <div id="msg-novo"></div>
+        <div class="row">
+          <div class="form-row">
+            <label>Cliente</label>
+            <input id="f-cliente" placeholder="Nome do cliente"/>
+          </div>
+          <div class="form-row">
+            <label>Produto</label>
+            <select id="f-produto">
+              <option value="">Selecione</option>
+              <option value="Notebook">Notebook (est: 3)</option>
+              <option value="Mouse">Mouse (est: 0)</option>
+              <option value="Teclado">Teclado (est: 5)</option>
+              <option value="Monitor">Monitor (est: 1)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="form-row">
+            <label>Qtd</label>
+            <input id="f-qtd" type="number" value="1" min="1" style="width:80px"/>
+          </div>
+          <div class="form-row">
+            <label>Pagamento</label>
+            <select id="f-pgto">
+              <option value="credito">Cartão de crédito</option>
+              <option value="pix">PIX</option>
+              <option value="boleto">Boleto</option>
+            </select>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <button class="btn btn-primary" onclick="criarPedido()">Processar pedido</button>
+      </div>
+
+      <div class="card" id="card-fluxo" style="display:none">
+        <h2>Fluxo do pedido</h2>
+        <div class="steps" id="steps-fluxo"></div>
+        <div class="divider"></div>
+        <div id="acao-final"></div>
+      </div>
+    </div>
+
+    <!-- ACOMPANHAR -->
+    <div class="screen" id="sc-acompanhar">
+      <div class="card">
+        <h2>Pedidos registrados</h2>
+        <div id="msg-vazio" class="msg msg-info">Nenhum pedido registrado ainda.</div>
+        <table class="table" id="tabela-pedidos" style="display:none">
+          <thead>
+            <tr>
+              <th>#</th><th>Cliente</th><th>Produto</th><th>Qtd</th><th>Pagamento</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-pedidos"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ESTOQUE -->
+    <div class="screen" id="sc-estoque">
+      <div class="card">
+        <h2>Controle de estoque</h2>
+        <table class="table">
+          <thead><tr><th>Produto</th><th>Disponível</th><th>Situação</th></tr></thead>
+          <tbody id="tbody-estoque"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PAINEL -->
+    <div class="screen" id="sc-painel">
+      <div class="metrics">
+        <div class="metric"><div class="val" id="m-total">0</div><div class="lbl">Total de pedidos</div></div>
+        <div class="metric"><div class="val" id="m-ok">0</div><div class="lbl">Concluídos</div></div>
+        <div class="metric"><div class="val" id="m-cancel">0</div><div class="lbl">Cancelados</div></div>
+      </div>
+      <div class="card">
+        <h2>Últimas ocorrências</h2>
+        <div id="log-eventos" style="font-size:13px;color:var(--color-text-secondary);line-height:1.8">Nenhum evento ainda.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+var estoque={Notebook:3,Mouse:0,Teclado:5,Monitor:1};
+var pedidos=[];
+var log=[];
+var pid=1;
+
+function go(s){
+  document.querySelectorAll('.screen').forEach(function(el){el.classList.remove('active')});
+  document.querySelectorAll('.nav-btn').forEach(function(el){el.classList.remove('active')});
+  document.getElementById('sc-'+s).classList.add('active');
+  var btns=document.querySelectorAll('.nav-btn');
+  var map={novo:0,acompanhar:1,estoque:2,painel:3};
+  btns[map[s]].classList.add('active');
+  if(s==='acompanhar') renderTabela();
+  if(s==='estoque') renderEstoque();
+  if(s==='painel') renderPainel();
+}
+
+function criarPedido(){
+  var cliente=document.getElementById('f-cliente').value.trim();
+  var produto=document.getElementById('f-produto').value;
+  var qtd=parseInt(document.getElementById('f-qtd').value)||1;
+  var pgto=document.getElementById('f-pgto').value;
+  var msg=document.getElementById('msg-novo');
+
+  if(!cliente||!produto){
+    msg.innerHTML='<div class="msg msg-error">Preencha cliente e produto.</div>';
+    return;
+  }
+  msg.innerHTML='';
+
+  var steps=[];
+  var status='';
+  var disponivel=estoque[produto]>=qtd;
+  var aprovado=pgto!=='boleto';
+
+  steps.push({l:'Receber pedido',s:'done'});
+  steps.push({l:'Registrar pedido',s:'done'});
+  steps.push({l:'Verificar estoque — '+produto+' ('+estoque[produto]+' un.)',s:'done'});
+
+  if(!disponivel){
+    steps.push({l:'Produto indisponível — pedido encerrado',s:'error'});
+    status='indisponível';
+    log.push('#'+pid+' — '+produto+' indisponível para '+cliente);
+  } else {
+    steps.push({l:'Estoque OK — processar pagamento via '+pgto,s:'done'});
+    if(!aprovado){
+      steps.push({l:'Pagamento não aprovado (boleto pendente) — cancelado',s:'error'});
+      status='cancelado';
+      log.push('#'+pid+' — pagamento não aprovado para '+cliente);
+    } else {
+      steps.push({l:'Pagamento aprovado',s:'done'});
+      steps.push({l:'Separar produto',s:'done'});
+      steps.push({l:'Enviar pedido',s:'done'});
+      steps.push({l:'Confirmar entrega — processo concluído',s:'done'});
+      estoque[produto]-=qtd;
+      status='concluído';
+      log.push('#'+pid+' — pedido de '+produto+' concluído para '+cliente);
+    }
+  }
+
+  pedidos.push({id:pid++,cliente:cliente,produto:produto,qtd:qtd,pgto:pgto,status:status});
+
+  var html='';
+  steps.forEach(function(s){
+    html+='<div class="step '+s.s+'"><span class="step-dot"></span><span class="step-label">'+s.l+'</span></div>';
+  });
+  document.getElementById('steps-fluxo').innerHTML=html;
+
+  var af=document.getElementById('acao-final');
+  if(status==='concluído'){
+    af.innerHTML='<span class="badge badge-success" style="font-size:13px;padding:6px 14px">Pedido concluído com sucesso</span>';
+  } else if(status==='cancelado'){
+    af.innerHTML='<span class="badge badge-danger" style="font-size:13px;padding:6px 14px">Pedido cancelado</span>';
+  } else {
+    af.innerHTML='<span class="badge badge-warn" style="font-size:13px;padding:6px 14px">Produto indisponível</span>';
+  }
+
+  document.getElementById('card-fluxo').style.display='block';
+  document.getElementById('f-cliente').value='';
+  document.getElementById('f-produto').value='';
+}
+
+function renderTabela(){
+  var mv=document.getElementById('msg-vazio');
+  var tb=document.getElementById('tabela-pedidos');
+  if(pedidos.length===0){mv.style.display='block';tb.style.display='none';return;}
+  mv.style.display='none';tb.style.display='table';
+  var map={concluído:'badge-success',cancelado:'badge-danger','indisponível':'badge-warn'};
+  var html=pedidos.map(function(p){
+    return '<tr><td>'+p.id+'</td><td>'+p.cliente+'</td><td>'+p.produto+'</td><td>'+p.qtd+'</td><td>'+p.pgto+'</td><td><span class="badge '+map[p.status]+'">'+p.status+'</span></td></tr>';
+  }).join('');
+  document.getElementById('tbody-pedidos').innerHTML=html;
+}
+
+function renderEstoque(){
+  var html=Object.keys(estoque).map(function(k){
+    var q=estoque[k];
+    var sit=q===0?'<span class="badge badge-danger">Indisponível</span>':q<=2?'<span class="badge badge-warn">Baixo</span>':'<span class="badge badge-success">OK</span>';
+    return '<tr><td>'+k+'</td><td>'+q+'</td><td>'+sit+'</td></tr>';
+  }).join('');
+  document.getElementById('tbody-estoque').innerHTML=html;
+}
+
+function renderPainel(){
+  var total=pedidos.length;
+  var ok=pedidos.filter(function(p){return p.status==='concluído'}).length;
+  var cancel=pedidos.filter(function(p){return p.status!=='concluído'}).length;
+  document.getElementById('m-total').textContent=total;
+  document.getElementById('m-ok').textContent=ok;
+  document.getElementById('m-cancel').textContent=cancel;
+  var le=document.getElementById('log-eventos');
+  le.innerHTML=log.length===0?'Nenhum evento ainda.':log.map(function(l){return '<div>'+l+'</div>'}).join('');
+}
+</script>
